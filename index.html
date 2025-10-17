@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calcolo Percentuale Rapido 🦉</title>
+  <meta name="theme-color" content="#0b0b0b"/>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+  <style>
+    :root{--bg:#0b0b0b;--card:#151515;--gold:#ffd447;--muted:#b3b3b3}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:white;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial;
+      display:flex;align-items:center;justify-content:center;
+      padding:24px;
+    }
+    .app{
+      width:100%;max-width:520px;background:var(--card);
+      border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.35)
+    }
+    .title{display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:10px}
+    .title .owl{font-size:28px}
+    h1{font-size:22px;margin:0;text-align:center;color:var(--gold);letter-spacing:.2px}
+    p.sub{margin:6px 0 18px;color:var(--muted);text-align:center;font-size:14px}
+    label{display:block;margin:12px 0 6px;font-weight:600}
+    input{
+      width:100%;padding:14px 16px;border-radius:14px;border:1px solid #2b2b2b;background:#0f0f0f;color:white;
+      font-size:16px;outline:none;
+    }
+    input:focus{border-color:#3a3a3a}
+    .row{display:flex;gap:12px}
+    .row > div{flex:1}
+    .result{
+      margin-top:18px;font-size:42px;text-align:center;font-weight:800;color:var(--gold);
+      letter-spacing:.5px
+    }
+    .hint{color:var(--muted);font-size:12px;text-align:center;margin-top:4px}
+    .footer{
+      margin-top:16px;text-align:center;font-size:12px;color:#7a7a7a
+    }
+    button.install{
+      width:100%;margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid #3a3a3a;background:#111;color:white;font-weight:700;font-size:14px
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="title">
+      <div class="owl">🦉</div>
+      <h1>Calcolo Percentuale Rapido</h1>
+    </div>
+    <p class="sub">Risponde a: <strong>“A quale percentuale di X corrisponde Y?”</strong></p>
+    <div class="row">
+      <div>
+        <label for="tot">Valore Totale (X)</label>
+        <input id="tot" type="number" inputmode="decimal" placeholder="Es. 132" step="any" />
+      </div>
+      <div>
+        <label for="part">Parte (Y)</label>
+        <input id="part" type="number" inputmode="decimal" placeholder="Es. 4,62" step="any" />
+      </div>
+    </div>
+    <div class="result" id="result">—%</div>
+    <p class="hint">Suggerimento: digita i numeri e guarda il risultato in tempo reale.</p>
+    <button class="install" id="installBtn" style="display:none">Installa come App</button>
+    <div class="footer">🖤💛 Tema nero & oro — Offline ready</div>
+  </div>
+  <script>
+    // Live calculation
+    const tot = document.getElementById('tot');
+    const part = document.getElementById('part');
+    const res = document.getElementById('result');
+    const fmt = n => (Math.round(n*100)/100).toFixed(2); // 2 decimali
+    
+    function calc(){
+      const a = parseFloat((tot.value || '').toString().replace(',', '.'));
+      const b = parseFloat((part.value || '').toString().replace(',', '.'));
+      if(!isNaN(a) && !isNaN(b) && a !== 0){
+        res.textContent = fmt((b/a)*100) + '%';
+      }else{
+        res.textContent = '—%';
+      }
+    }
+    tot.addEventListener('input', calc);
+    part.addEventListener('input', calc);
+    
+    // PWA install prompt
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block';
+    });
+    installBtn.addEventListener('click', async () => {
+      if(!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      installBtn.style.display = 'none';
+      deferredPrompt = null;
+    });
+    
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js');
+      });
+    }
+  </script>
+</body>
+</html>
